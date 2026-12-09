@@ -25,7 +25,10 @@ winner; it ships unchanged.
 The program checks the line before writing it: inside the
 1-199 character gate, one trimmed line, and the cat-voice
 beats all present (the apartment I own, the furniture
-bought for me, two stars, food on time). It writes to
+bought for me, two stars, food on time), with the
+"Two stars" rating landing before the final
+"food arrives on time" sentence -- the cat's verdict
+first, then the one redeeming metric. It writes to
 $MAKEFUN_OUTPUT_DIR/entry.txt (default /output/entry.txt),
 reads it back for an exact match, and prints it. Standard
 library only, deterministic, no network, no input.
@@ -61,6 +64,14 @@ def validate(text):
     for token in REQUIRED:
         if token not in text:
             problems.append(f"missing cat-voice beat: {token}")
+    # Order matters for the joke: the verdict ("Two stars") must
+    # land before the one redeeming metric (food on time).
+    if "Two stars" in text and "food arrives on time" in text:
+        if text.index("Two stars") > text.index("food arrives on time"):
+            problems.append(
+                "rating out of order: 'Two stars' must come before "
+                "'food arrives on time'"
+            )
     if problems:
         raise SystemExit("entry rejected: " + "; ".join(problems))
     return text
